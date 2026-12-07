@@ -1,0 +1,60 @@
+:root{
+--bg:#081120;--bg2:#0c1a2e;--panel:#0f2138;--line:#1e3a57;--ink:#e8f0f8;--mut:#93a9bf;
+--teal:#2dd4bf;--amber:#f5b942;--red:#f26d6d;--green:#4ade80;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+--sans:system-ui,-apple-system,"Segoe UI",sans-serif;--r:10px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--sans)}
+h1{font-size:32px;line-height:1.12;margin:6px 0 10px;letter-spacing:-.02em}
+h2{font-size:19px;margin:0 0 8px}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.shell{max-width:1360px;margin:0 auto;padding:28px 28px 48px}
+.mast{display:flex;gap:32px;justify-content:space-between;align-items:flex-start;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--teal);margin:0}
+.lede{color:var(--mut);max-width:68ch}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(150px,1fr));gap:10px;min-width:340px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
+.stat b{display:block;font-family:var(--mono);font-size:19px;font-weight:600;color:var(--amber)}
+.stat span{font-size:12px;color:var(--mut)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:18px 0}
+.controls label{display:grid;gap:4px;font-size:12px;color:var(--mut)}
+.controls input,.controls select{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);min-width:150px}
+.controls input[type=search]{min-width:230px}
+.tabs{display:flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--bg2)}
+.tabs button{min-height:30px;padding:0 14px;border:0;border-radius:6px;background:transparent;color:var(--mut)}
+.tabs button[aria-pressed=true]{background:var(--teal);color:#06231f;font-weight:600}
+.count{margin-left:auto;color:var(--mut);font-size:13px;align-self:center}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tablewrap{overflow:auto;max-height:640px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th{position:sticky;top:0;background:var(--bg2);color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#14304e}
+td.num,th.num{text-align:right;font-family:var(--mono)}
+td.num{font-family:var(--mono)}
+.rank{font-family:var(--mono);color:var(--teal)}
+.name b{display:block}
+.name small{color:var(--mut)}
+.tag{display:inline-block;padding:1px 8px;border:1px solid var(--line);border-radius:20px;font-size:12px;color:var(--mut)}
+.up{color:var(--green)}.down{color:var(--red)}
+.detail{margin-top:20px;background:var(--panel);border:1px solid var(--teal);border-radius:12px;padding:20px 22px}
+.detail h2{font-size:22px}
+.detail .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.detail .grid div{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.detail .grid b{display:block;font-family:var(--mono);font-size:16px;color:var(--amber)}
+.detail .grid span{font-size:12px;color:var(--mut)}
+.detail ol{margin:10px 0 0;padding-left:20px}
+.detail li{margin:6px 0}
+.detail .flag{font-family:var(--mono);font-size:12px;color:var(--teal)}
+.method{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.method p{color:var(--mut);max-width:100ch}
+.method strong{color:var(--ink)}
+.peers{margin-top:14px}
+.peers th{position:static;cursor:default}
+.peers td.num{font-family:var(--mono)}
+.note{margin-top:10px;font-size:13px}
+footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
+footer strong{color:var(--ink)}
+@media(max-width:900px){.mast{flex-direction:column}.stats{grid-template-columns:repeat(2,1fr);min-width:0}.detail .grid{grid-template-columns:repeat(2,1fr)}h1{font-size:26px}}
