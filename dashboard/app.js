@@ -76,8 +76,9 @@
     if (!r) { box.hidden = true; return; }
     var m = r.model;
     box.hidden = false;
+    var wl = watchSet.has(r.slug) ? " · ON THE WATCHLIST" : "";
     box.innerHTML =
-      "<p class=\"flag\">RECORDS NO TOKEN · RANK #" + r.rank + " · " + esc(r.category || "Uncategorised") + "</p>" +
+      "<p class=\"flag\">RECORDS NO TOKEN · RANK #" + r.rank + " · " + esc(r.category || "Uncategorised") + wl + "</p>" +
       "<h2>" + esc(r.name) + "</h2><p>" + esc(r.slug) + " · " + esc(r.chains.join(", ")) + " · listed " + esc(r.listed_at || "date unknown") + "</p>" +
       '<div class="grid">' +
       "<div><b>" + money(r.implied_value_usd) + "</b><span>implied value</span></div>" +
