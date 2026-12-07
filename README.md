@@ -6,7 +6,7 @@
 
 Which pre-token protocol is worth farming next — and what exactly to do about it?
 
-This entry reads a sealed DefiLlama snapshot (758 protocols, fetched 2026-11-14), ranks all 614 protocols that record no token by an implied launch value, and shows a farm plan for each one on a static, no-network dashboard.
+This entry reads a sealed DefiLlama snapshot (758 protocols, fetched 2026-11-14), ranks the 421 farmable protocols that record no token by an implied launch value, lists the other 193 pre-token protocols (CEX, bridge, liquid-staking products) separately as non-farmable reference, and shows a farm plan for each ranked one on a static, no-network dashboard.
 
 ## The value model (peer-median-1)
 
