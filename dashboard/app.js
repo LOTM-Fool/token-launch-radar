@@ -97,6 +97,45 @@
     return "<tr><td>" + esc(p.category) + "</td><td class=\"num\">" + p.peer_multiple + "×</td><td class=\"num\">" + p.peers + "</td><td>" + (p.fallback ? "Global median (fewer than 3 peers)" : "Category median") + "</td></tr>";
   }).join("");
 
+  // Ranked board scope, in the page's own words: the board holds only
+  // farmable launches, and the excluded list is reference, not a ranking.
+  var excluded = D.excluded || [];
+  $("board-note").textContent = "The ranked board holds " + D.board_size + " farmable pre-token protocols. A further " + excluded.length +
+    " pre-token protocols in CEX, Bridge, Canonical Bridge, Liquid Staking, Liquid Restaking or Restaked BTC are priced with the same formula but kept off the board — they are not farmable launches — and are listed separately under “Not ranked — not a farmable launch”.";
+  $("excluded-count").textContent = excluded.length + " pre-token protocols, priced for reference only · not ranked · no farm plan";
+  $("excluded-rows").innerHTML = excluded.map(function (r) {
+    return "<tr data-slug=\"" + esc(r.slug) + "\"><td class=\"name\"><b>" + esc(r.name) + "</b><small>" + esc(r.slug) + "</small></td>" +
+      "<td><span class=\"tag\">" + esc(r.category || "Uncategorised") + "</span></td><td>" + esc(r.chains.slice(0, 2).join(", ")) + "</td>" +
+      "<td class=\"num\">" + short(r.tvl_usd) + "</td><td class=\"num\">" + pct(r.change_7d) + "</td>" +
+      "<td class=\"num\">" + (r.age_days == null ? "—" : r.age_days + "d") + "</td><td class=\"num\">" + money(r.implied_value_usd) + "</td>" +
+      "<td class=\"why\">" + esc(r.reason) + "</td></tr>";
+  }).join("");
+  $("excluded-rows").querySelectorAll("tr").forEach(function (tr) {
+    tr.addEventListener("click", function () { openExcludedDetail(tr.getAttribute("data-slug")); });
+  });
+
+  function openExcludedDetail(slug) {
+    var r = excluded.find(function (x) { return x.slug === slug; });
+    var box = $("detail");
+    if (!r) { box.hidden = true; return; }
+    var m = r.model;
+    box.hidden = false;
+    box.innerHTML =
+      "<p class=\"flag\">NOT RANKED — NOT A FARMABLE LAUNCH · " + esc(r.category || "Uncategorised") + "</p>" +
+      "<h2>" + esc(r.name) + "</h2><p>" + esc(r.slug) + " · " + esc(r.chains.join(", ")) + " · listed " + esc(r.listed_at || "date unknown") + "</p>" +
+      "<p class=\"why\">" + esc(r.reason) + " It is priced with the same peer-median formula as the ranked board, so the figure below is comparable — but it is reference only, and there is no farm plan for it.</p>" +
+      '<div class="grid">' +
+      "<div><b>" + money(r.implied_value_usd) + "</b><span>implied value (reference only)</span></div>" +
+      "<div><b>" + short(r.tvl_usd) + "</b><span>TVL</span></div>" +
+      "<div><b>" + m.peer_multiple + "×</b><span>peer multiple (" + esc(r.category || "Uncategorised") + ")</span></div>" +
+      "<div><b>" + money(m.base_value_usd) + "</b><span>base = TVL × peer multiple</span></div>" +
+      "<div><b>" + m.growth_mult + "×</b><span>growth multiplier (7d " + (r.change_7d == null ? "not reported" : r.change_7d + "%") + ")</span></div>" +
+      "<div><b>" + m.maturity_mult + "×</b><span>maturity multiplier</span></div>" +
+      "<div><b>" + (m.age_days == null ? "unknown" : m.age_days + " days") + "</b><span>age at snapshot</span></div>" +
+      "<div><b>" + pct(r.change_7d) + "</b><span>TVL change, 7 days</span></div></div>";
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   ["q", "cat", "chain", "mintvl", "sort"].forEach(function (id) {
     $(id).addEventListener("input", function () {
       state.q = $("q").value; state.cat = $("cat").value; state.chain = $("chain").value;

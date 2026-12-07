@@ -40,11 +40,21 @@
 </table></div>
 </section>
 <section class="detail" id="detail" hidden></section>
+<section class="excluded" id="excluded-section">
+<h2>Not ranked — not a farmable launch</h2>
+<p class="excluded-lede" id="excluded-lede">These pre-token protocols are priced with the same formula, but they are not ranked and carry no farm plan: a centralised exchange, a bridge, or a liquid-staking / restaking receipt is not a new token launch a farmer can position for. The same categories are left out of the house watchlist for the same reason. Their implied values are shown here as reference only — a giant TVL times a peer multiple can look enormous without being a launch worth farming.</p>
+<div class="panel"><div class="tablewrap"><table id="excluded-board">
+<thead><tr><th>Protocol</th><th>Category</th><th>Chains</th><th class="num">TVL</th><th class="num">7d</th><th class="num">Age</th><th class="num">Implied value (reference only)</th><th>Why not ranked</th></tr></thead>
+<tbody id="excluded-rows"></tbody>
+</table></div></div>
+<p class="count" id="excluded-count"></p>
+</section>
 <section class="method">
 <h2>How the implied value is worked out</h2>
 <p>For each category, take every protocol whose token already trades and divide its market cap by its TVL. The middle (median) of those ratios is the category's peer multiple — at least 3 peers, otherwise the median across all live protocols is used, and every multiple is clamped between 0.05 and 5. Then: <strong>base = TVL &times; peer multiple</strong>; <strong>growth = 1 + clamped 7-day change (&minus;50% to +100%) &divide; 100 &times; 0.5</strong>; <strong>maturity ramps 0.8 to 1.3 over the first 1,095 days listed, or 1.0 when the listing date is unknown</strong>; <strong>implied = base &times; growth &times; maturity</strong>, rounded to whole dollars. One function prices every row.</p>
 <table class="peers"><thead><tr><th>Category</th><th class="num">Peer multiple</th><th class="num">Live peers</th><th>Source</th></tr></thead><tbody id="peers"></tbody></table>
 <p class="note">Live-token protocols are shown on the Live tab with their real market caps as the comparison set. They are never part of the ranking.</p>
+<p class="note" id="board-note"></p>
 </section>
 <footer>
 <p><strong>Disclaimer.</strong> Implied value is this entry's own claim, not a prediction: it does not say whether or when a token will be issued, or what it will trade at. A protocol "records no token" in the snapshot; that is the record, not proof it has none. Source: DefiLlama public API, fetched 2026-11-14. Farm steps are general guidance, not financial advice — check the protocol's own pages before depositing anything.</p>

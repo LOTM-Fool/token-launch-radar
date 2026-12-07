@@ -41,7 +41,7 @@ if (!existsSync(inputFile)) {
 const outDir = flag("output", process.env.MAKEFUN_OUTPUT_DIR ?? "/output");
 
 const snapshot = parseSnapshot(readFileSync(inputFile, "utf8"));
-const { board, radar } = buildRadar(snapshot);
+const { board, radar, excluded } = buildRadar(snapshot);
 const issue = boardIssue(board, snapshot);
 if (issue !== null) fail(`the model wrote a board the gate refuses: ${issue}`);
 
@@ -81,6 +81,6 @@ writeFileSync(
 );
 
 process.stdout.write(
-  `token radar: ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows ranked, ${radar.live_size} live set aside\n` +
+  `token radar: ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows ranked, ${radar.live_size} live set aside, ${excluded.length} non-farmable pre-token protocols listed separately as reference\n` +
     `token radar: wrote ${join(outDir, "board.json")}, ${join(outDir, "data.js")}, dashboard (${dashFiles.length} files), screenshots (${shots.length} images) and ${join(outDir, "dossier.json")}\n`,
 );

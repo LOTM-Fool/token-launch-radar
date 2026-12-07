@@ -72,6 +72,20 @@ export interface LiveRow {
   change_7d: number | null;
 }
 
+export interface ExcludedRow {
+  slug: string;
+  name: string;
+  category: string | null;
+  chains: string[];
+  tvl_usd: number;
+  change_7d: number | null;
+  listed_at: string | null;
+  age_days: number | null;
+  implied_value_usd: number;
+  model: RowModel;
+  reason: string;
+}
+
 export interface RadarData {
   as_of: string;
   source: string;
@@ -81,9 +95,11 @@ export interface RadarData {
   watchlist_size: number;
   board_size: number;
   live_size: number;
+  excluded_size: number;
   peers: PeerEntry[];
   rows: BoardRow[];
   live: LiveRow[];
+  excluded: ExcludedRow[];
 }
 
 export class SnapshotError extends Error {
@@ -94,6 +110,50 @@ export class SnapshotError extends Error {
 }
 
 export const MODEL_VERSION = "peer-median-1";
+
+/**
+ * Categories that are not a farmable token launch, so they never enter
+ * the ranked board — the same exclusion the house's watchlist rule uses.
+ * A centralised exchange, a bridge, or a liquid-staking / restaking
+ * receipt is not a new token a farmer can position for: a CEX already
+ * trades elsewhere, a bridge moves value between chains, and a staking
+ * receipt is a wrapped or staked product of an asset that already
+ * trades. Their implied values are still priced with the same formula
+ * and shown separately, as reference only, so the number is honest
+ * without letting a $10B exchange top a launch ranking.
+ */
+export const NON_FARMABLE_CATEGORIES: readonly string[] = [
+  "CEX",
+  "Bridge",
+  "Canonical Bridge",
+  "Liquid Staking",
+  "Liquid Restaking",
+  "Restaked BTC",
+];
+
+/** True when the category is one of the non-farmable launch categories. */
+export function isNonFarmableCategory(category: string | null): boolean {
+  return category !== null && NON_FARMABLE_CATEGORIES.includes(category);
+}
+
+/** One line saying why a protocol in this category is not ranked. */
+export function exclusionReason(category: string | null): string {
+  switch (category) {
+    case "CEX":
+      return "Centralised exchange: its token, if any, is not a new on-chain launch to farm.";
+    case "Bridge":
+    case "Canonical Bridge":
+      return "Bridge: it moves value between chains rather than launching a farmable token.";
+    case "Liquid Staking":
+      return "Liquid-staking receipt: a staked product of an asset that already trades.";
+    case "Liquid Restaking":
+      return "Liquid-restaking receipt: a restaked product of an asset that already trades.";
+    case "Restaked BTC":
+      return "Restaked BTC receipt: a wrapped/restaked product of BTC, which already trades.";
+    default:
+      return "Not a farmable token launch.";
+  }
+}
 const DAY_MS = 86_400_000;
 const MATURITY_DAYS = 1095;
 
@@ -279,10 +339,10 @@ export function farmSteps(p: SnapshotProtocol, age: number | null): string[] {
   return steps.map((s) => (s.length > 600 ? `${s.slice(0, 597)}...` : s));
 }
 
-/** Every pre-token protocol in the snapshot, ranked by implied value. */
-export function buildBoard(snapshot: Snapshot): BoardRow[] {
+/** Every pre-token protocol, priced with the same formula, best first. */
+function pricedPreToken(snapshot: Snapshot): { p: SnapshotProtocol; implied: number; model: RowModel }[] {
   const { byCategory } = peerMultiples(snapshot.protocols);
-  const scored = snapshot.protocols
+  return snapshot.protocols
     .filter(isPreToken)
     .map((p) => {
       const multiple = byCategory.get(p.category ?? "Uncategorised") ?? 0.25;
@@ -290,20 +350,54 @@ export function buildBoard(snapshot: Snapshot): BoardRow[] {
       return { p, implied, model };
     })
     .sort((a, b) => b.implied - a.implied || (a.p.slug < b.p.slug ? -1 : a.p.slug > b.p.slug ? 1 : 0));
-  return scored.map((s, i) => ({
-    rank: i + 1,
-    slug: s.p.slug,
-    name: s.p.name,
-    category: s.p.category,
-    chains: s.p.chains,
-    tvl_usd: s.p.tvl_usd,
-    change_7d: s.p.change_7d,
-    listed_at: s.p.listed_at,
-    age_days: s.model.age_days,
-    implied_value_usd: s.implied,
-    model: s.model,
-    farm_steps: farmSteps(s.p, s.model.age_days),
-  }));
+}
+
+/**
+ * Every farmable pre-token protocol, ranked by implied value.
+ * Protocols in a non-farmable category are priced too, but they are
+ * not ranked here — see buildExcluded.
+ */
+export function buildBoard(snapshot: Snapshot): BoardRow[] {
+  return pricedPreToken(snapshot)
+    .filter((s) => !isNonFarmableCategory(s.p.category))
+    .map((s, i) => ({
+      rank: i + 1,
+      slug: s.p.slug,
+      name: s.p.name,
+      category: s.p.category,
+      chains: s.p.chains,
+      tvl_usd: s.p.tvl_usd,
+      change_7d: s.p.change_7d,
+      listed_at: s.p.listed_at,
+      age_days: s.model.age_days,
+      implied_value_usd: s.implied,
+      model: s.model,
+      farm_steps: farmSteps(s.p, s.model.age_days),
+    }));
+}
+
+/**
+ * Pre-token protocols in a non-farmable category, priced with the same
+ * formula and sorted by implied value, but never ranked: reference
+ * only, with the reason each one is kept off the board. No farm plan
+ * is written for them, because there is no farmable launch to plan.
+ */
+export function buildExcluded(snapshot: Snapshot): ExcludedRow[] {
+  return pricedPreToken(snapshot)
+    .filter((s) => isNonFarmableCategory(s.p.category))
+    .map((s) => ({
+      slug: s.p.slug,
+      name: s.p.name,
+      category: s.p.category,
+      chains: s.p.chains,
+      tvl_usd: s.p.tvl_usd,
+      change_7d: s.p.change_7d,
+      listed_at: s.p.listed_at,
+      age_days: s.model.age_days,
+      implied_value_usd: s.implied,
+      model: s.model,
+      reason: exclusionReason(s.p.category),
+    }));
 }
 
 /** Live-token protocols by market cap, kept apart from the ranking. */
@@ -324,9 +418,10 @@ export function liveRows(snapshot: Snapshot): LiveRow[] {
 }
 
 /** Everything the dashboard renders, from one snapshot. */
-export function buildRadar(snapshot: Snapshot): { board: BoardRow[]; radar: RadarData } {
+export function buildRadar(snapshot: Snapshot): { board: BoardRow[]; radar: RadarData; excluded: ExcludedRow[] } {
   const board = buildBoard(snapshot);
   const live = liveRows(snapshot);
+  const excluded = buildExcluded(snapshot);
   const { table } = peerMultiples(snapshot.protocols);
   const radar: RadarData = {
     as_of: snapshot.as_of,
@@ -337,11 +432,13 @@ export function buildRadar(snapshot: Snapshot): { board: BoardRow[]; radar: Rada
     watchlist_size: snapshot.watchlist.length,
     board_size: board.length,
     live_size: live.length,
+    excluded_size: excluded.length,
     peers: table,
     rows: board,
     live,
+    excluded,
   };
-  return { board, radar };
+  return { board, radar, excluded };
 }
 
 /** Parse and check the snapshot's shape before scoring it. */
@@ -386,6 +483,8 @@ export function boardIssue(board: BoardRow[], snapshot: Snapshot): string | null
   const slugs = new Set(board.map((r) => r.slug));
   const missing = snapshot.watchlist.filter((s) => !slugs.has(s));
   if (missing.length > 0) return `board misses ${missing.length} watchlist slugs: ${missing.slice(0, 5).join(", ")}`;
+  const stray = board.find((r) => isNonFarmableCategory(r.category));
+  if (stray !== undefined) return `board ranks ${stray.slug}, a ${stray.category} protocol that is not a farmable launch`;
   if (board.length < 100 || board.length > 4000) return `board has ${board.length} rows`;
   const ranks = board.map((r) => r.rank).sort((a, b) => a - b);
   for (let i = 0; i < ranks.length; i++) if (ranks[i] !== i + 1) return `rank ${i + 1} is ${ranks[i]}`;
